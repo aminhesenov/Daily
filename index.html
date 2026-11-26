@@ -178,6 +178,43 @@ body.viewing nav{display:none}
 .pv-bar{display:flex;align-items:center;gap:8px;flex:none;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh)}
 .pv-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .pv-frame{flex:1;min-height:0;width:100%;border:1px solid var(--bd);border-radius:18px}
+
+/* ===== Tez əlavə (+), limitlər, diaqram ===== */
+.fab{position:fixed;right:18px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:17;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 55%,#8b5cf6));box-shadow:0 10px 26px color-mix(in srgb,var(--pr) 50%,transparent),0 2px 6px rgba(0,0,0,.25);transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+body.viewing .fab,body.nofab .fab{display:none}
+#quick .more-bg{z-index:30}
+.quick-sheet{bottom:calc(14px + env(safe-area-inset-bottom));z-index:31}
+.sheet-grip{width:42px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 10px}
+.sheet-title{display:block;font-size:18px}
+.qform{display:flex;flex-direction:column;gap:10px}
+.qform input,.qform select{flex:none}
+.card.alert{background:color-mix(in srgb,var(--no) 14%,var(--card));border-color:color-mix(in srgb,var(--no) 45%,var(--bd));font-size:14px}
+.donut-wrap{display:flex;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.donut{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut>div{width:98px;height:98px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut b{font-size:14px;overflow-wrap:anywhere}
+.legend{flex:1 1 130px;min-width:130px;display:flex;flex-direction:column;gap:8px}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px}
+.lg i{width:12px;height:12px;border-radius:4px;flex:none}
+.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lim{margin-top:14px}
+.lim-h{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.lim-v{font-weight:700;font-size:13px}
+.lim-v.good{color:var(--ok)}.lim-v.warn2{color:#f59e0b}.lim-v.bad{color:var(--no)}
+.lim-bar{height:10px;border-radius:6px;background:var(--card2);overflow:hidden}
+.lim-bar i{display:block;height:100%;border-radius:6px}
+.lim-bar i.good{background:var(--ok)}.lim-bar i.warn2{background:#f59e0b}.lim-bar i.bad{background:var(--no)}
+details.fold{padding:0;overflow:hidden}
+details.fold summary{list-style:none;cursor:pointer;padding:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"›";font-size:22px;color:var(--mut);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(90deg)}
+.fold-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.fold-body.row{flex-direction:row}
+.lbl{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.lbl input{flex:0 1 150px}
 </style>
 </head>
 <body>
@@ -188,6 +225,8 @@ body.viewing nav{display:none}
 <header id="title"><span>Gündəlik</span></header>
 <main id="main"></main>
 <div id="more" hidden></div>
+<div id="quick" hidden></div>
+<button id="fab" class="fab" data-act="fab" aria-label="Tez əlavə"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="nav"></nav>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 
@@ -204,7 +243,7 @@ let db = null;
 try { db = JSON.parse(localStorage.getItem('gd_db')); } catch (e) {}
 db = db || {tasks: [], expenses: [], incomes: [], notes: [], favorites: [], tvs: []};
 db.tasks = db.tasks || []; db.expenses = db.expenses || []; db.incomes = db.incomes || [];
-db.markets = db.markets || []; db.music = db.music || []; db.notes = db.notes || []; db.favorites = db.favorites || []; db.tvs = db.tvs || [];
+db.markets = db.markets || []; db.budgets = db.budgets || {}; db.recurring = db.recurring || []; db.music = db.music || []; db.notes = db.notes || []; db.favorites = db.favorites || []; db.tvs = db.tvs || [];
 db.settings = db.settings || {theme: 'dark', accent: '#2563eb', font: 16};
 try { if (!localStorage.getItem('gd_themev2')) { db.settings.theme = 'dark'; localStorage.setItem('gd_themev2', '1'); localStorage.setItem('gd_db', JSON.stringify(db)); } } catch (e) {}
 const save = () => { try { localStorage.setItem('gd_db', JSON.stringify(db)); } catch (e) { toast('Yadda saxlamaq alınmadı'); } };
@@ -255,12 +294,13 @@ function vTasks() {
   return `<form data-form="task" class="card row">
     <input name="text" placeholder="Yeni iş..." required maxlength="200">
     <input type="date" name="date" value="${t}" required>
+    <select name="repeat" aria-label="Təkrar"><option value="">Təkrarlanmır</option><option value="d">🔁 Hər gün</option><option value="w">🔁 Hər həftə</option><option value="m">🔁 Hər ay</option></select>
     <button class="btn">Əlavə et</button></form>
   <div class="seg"><button data-act="tf" data-v="today" class="${tfilter === 'today' ? 'on' : ''}">Bu gün (${left})</button>
   <button data-act="tf" data-v="all" class="${tfilter === 'all' ? 'on' : ''}">Hamısı</button></div>
   ${list.length ? list.map(x => `<div class="item ${x.done ? 'done' : ''}">
     <input type="checkbox" data-act="tt" data-id="${x.id}" ${x.done ? 'checked' : ''}>
-    <div class="grow"><div>${esc(x.text)}</div><small>${fmtDate(x.date)}${x.remind ? ' · 🔔 Xatırlatma' : ''}</small></div>
+    <div class="grow"><div>${esc(x.text)}</div><small>${fmtDate(x.date)}${x.repeat ? ' · 🔁 ' + ({d: 'hər gün', w: 'hər həftə', m: 'hər ay'}[x.repeat] || '') : ''}${x.remind ? ' · 🔔 Xatırlatma' : ''}</small></div>
     <button class="btn sec sm" data-act="tr" data-id="${x.id}" title="Xatırlatma">🔔</button>
     <button class="x" data-act="td" data-id="${x.id}">✕</button></div>`).join('') : '<p class="empty">İş yoxdur</p>'}`;
 }
@@ -287,7 +327,8 @@ function vExp() {
       <div class="dash-tile"><small>Ümumi xərc</small><b style="color:var(--no)">${money(totalOut)}</b></div>
     </div><div style="margin-top:12px"><small>Ayın balansı</small><div class="big" style="color:${totalIn-totalOut>=0?'var(--ok)':'var(--no)'}">${money(totalIn-totalOut)}</div></div>
   </div>
-  ${rows.length ? rows.map(x => `<div class="item"><div class="grow"><div>${x.kind==='in'?'🟢 Gəlir':'🔴 Xərc'} · ${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}</div><small>${fmtDate(x.date)}</small></div>
+  ${expExtras(out, totalOut)}
+  ${rows.length ? rows.map(x => `<div class="item"><div class="grow"><div>${x.auto ? '🔁 ' : ''}${x.kind==='in'?'🟢 Gəlir':'🔴 Xərc'} · ${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}</div><small>${fmtDate(x.date)}</small></div>
     <span class="amt" style="color:${x.kind==='in'?'var(--ok)':'var(--no)'}">${x.kind==='in'?'+':'−'}${money(x.amount)}</span>
     <button class="x" data-act="fd" data-kind="${x.kind}" data-id="${x.id}">✕</button></div>`).join('') : '<p class="empty">Bu ayda hələ əməliyyat yoxdur</p>'}`;
 }
@@ -356,7 +397,7 @@ function vSettings() {
     <div class="setting-row"><span>Rəng rejimi</span><select id="themeSet" style="max-width:150px"><option value="dark" ${st.theme==='dark'?'selected':''}>Qaranlıq</option><option value="light" ${st.theme==='light'?'selected':''}>İşıqlı</option><option value="auto" ${st.theme==='auto'?'selected':''}>Avtomatik (telefona görə)</option></select></div>
     <div class="setting-row"><span>Əsas rəng</span><input id="accentSet" type="color" value="${esc(st.accent)}" style="max-width:70px;flex:none;height:42px;padding:4px"></div>
     <div class="setting-row"><span>Şrift ölçüsü</span><select id="fontSet" style="max-width:150px"><option value="14" ${st.font===14?'selected':''}>Kiçik</option><option value="16" ${st.font===16?'selected':''}>Normal</option><option value="18" ${st.font===18?'selected':''}>Böyük</option><option value="20" ${st.font===20?'selected':''}>Çox böyük</option></select></div>
-  </div>${lockCard()}<div class="card"><b>Məlumatların qorunması</b><p class="warn">Məlumatlar bu cihazın brauzerində saxlanılır. Telefon və ya brauzer dəyişəndə itirməmək üçün vaxtaşırı ehtiyat nüsxə yaradın.</p><button class="btn sec" data-act="exp-json">Ehtiyat nüsxə yarat</button></div>`;
+  </div>${lockCard()}<div class="card"><b>Məlumatların qorunması</b><p class="warn">Məlumatlar bu cihazın brauzerində saxlanılır. Telefon və ya brauzer dəyişəndə itirməmək üçün vaxtaşırı ehtiyat nüsxə yaradın.</p><div class="row" style="gap:8px"><button class="btn sec" data-act="exp-json" style="flex:1">💾 Fayl kimi yüklə</button><button class="btn" data-act="bk-share" style="flex:1">📤 Göndər</button></div><p class="warn">«Göndər» ilə yedəyi birbaşa Telegram, Google Drive və ya e-poçta ata bilərsiniz.</p></div>`;
 }
 
 /* ---------- Canlı TV (yalnız istifadəçinin əlavə etdiyi kanallar) ---------- */
@@ -585,7 +626,7 @@ function render() {
   $('#more').innerHTML = `<div class="more-bg" data-act="moreclose"></div><div class="more-sheet"><div class="more-grid">${MORE.map(([k, i, l]) => btn(k, l, tab === k, 'tab', `data-v="${k}"`)).join('')}</div></div>`;
   $('#more').hidden = !wasOpen;
   $('#main').innerHTML = {home:vHome, tasks: vTasks, calendar:vCalendar, exp: vExp, timer: vTimer, music:vMusic, settings:vSettings, tv: vTv, ln: vLinks, dl: vDl}[tab]() + `<div class="foot"><button class="btn sec sm" data-act="exp-json">Ehtiyat nüsxə</button><button class="btn sec sm" data-act="imp">Bərpa et</button></div>`;
-  const viewing = (tab === 'ln' && !!lnk) || (tab === 'tv' && !!tvSel); document.body.classList.toggle('viewing', viewing); if (viewing) window.scrollTo(0, 0);
+  const viewing = (tab === 'ln' && !!lnk) || (tab === 'tv' && !!tvSel); document.body.classList.toggle('viewing', viewing); document.body.classList.toggle('nofab', tab === 'music' || tab === 'timer' && false); if (viewing) window.scrollTo(0, 0);
 }
 
 /* ---------- Taymer ---------- */
@@ -753,6 +794,105 @@ function lockCard() {
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn sec" data-act="lkchg" style="flex:1">PIN-i dəyiş</button><button class="btn sec" data-act="lkoff" style="flex:1">Kilidi sil</button></div></div>`;
 }
 
+/* ---------- Əlavələr: limit, təkrarlanan ödənişlər, tez əlavə, yedəyi göndər ---------- */
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number), t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+function nextDate(k, rep) {
+  if (rep === 'd') return addDays(k, 1);
+  if (rep === 'w') return addDays(k, 7);
+  const [y, m, d] = k.split('-').map(Number), last = new Date(y, m + 1, 0).getDate(), t = new Date(y, m, Math.min(d, last));
+  return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+}
+const CAT_COL = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
+const catCol = c => CAT_COL[Math.max(0, CATS.indexOf(c)) % CAT_COL.length];
+function spentIn(cat, m) { return db.expenses.filter(x => x.cat === cat && x.date.startsWith(m)).reduce((a, x) => a + x.amount, 0); }
+function budgetWarn(item, kind) {
+  if (kind === 'in') return;
+  const lim = +db.budgets[item.cat]; if (!(lim > 0)) return;
+  const sp = spentIn(item.cat, item.date.slice(0, 7));
+  if (sp > lim) toast('⚠️ ' + item.cat + ' limiti aşıldı (+' + money(sp - lim) + ')');
+  else if (sp >= lim * 0.8) toast('Diqqət: ' + item.cat + ' limitinin ' + Math.round(sp / lim * 100) + '%-i işlənib');
+}
+function expExtras(out, total) {
+  const by = {}; out.forEach(x => by[x.cat] = (by[x.cat] || 0) + x.amount);
+  const cats = Object.keys(by).sort((a, b) => by[b] - by[a]), lims = CATS.filter(c => +db.budgets[c] > 0);
+  let h = '';
+  const over = lims.filter(c => (by[c] || 0) > +db.budgets[c]);
+  if (over.length) h += `<div class="card alert">⚠️ <b>Limit aşılıb:</b> ${over.map(c => esc(c) + ' (+' + money(by[c] - db.budgets[c]) + ')').join(', ')}</div>`;
+  if (total > 0) {
+    let acc = 0;
+    const stops = cats.map(c => { const a = acc / total * 100; acc += by[c]; return catCol(c) + ' ' + a.toFixed(2) + '% ' + (acc / total * 100).toFixed(2) + '%'; }).join(',');
+    h += `<div class="card"><b>Xərclər kateqoriya üzrə</b><div class="donut-wrap">
+      <div class="donut" style="background:conic-gradient(${stops})"><div><small>Cəmi</small><b>${money(total)}</b></div></div>
+      <div class="legend">${cats.map(c => `<div class="lg"><i style="background:${catCol(c)}"></i><span>${esc(c)}</span><b>${Math.round(by[c] / total * 100)}%</b></div>`).join('')}</div></div></div>`;
+  }
+  if (lims.length) h += `<div class="card"><b>Aylıq limitlər</b>${lims.map(c => {
+    const lim = +db.budgets[c], sp = by[c] || 0, pc = Math.min(100, sp / lim * 100), st = sp > lim ? 'bad' : sp >= lim * 0.8 ? 'warn2' : 'good';
+    return `<div class="lim"><div class="lim-h"><span>${esc(c)}</span><span class="lim-v ${st}">${money(sp)} / ${money(lim)}</span></div><div class="lim-bar"><i class="${st}" style="width:${pc}%"></i></div></div>`;
+  }).join('')}</div>`;
+  h += `<details class="card fold"><summary>🎯 Limitləri təyin et</summary><form data-form="budgets" class="fold-body">
+    ${CATS.map(c => `<label class="lbl"><span>${esc(c)}</span><input name="b_${esc(c)}" type="number" step="1" min="0" inputmode="decimal" placeholder="limit yoxdur" value="${db.budgets[c] > 0 ? db.budgets[c] : ''}"></label>`).join('')}
+    <button class="btn">Yadda saxla</button></form></details>`;
+  h += `<details class="card fold"><summary>🔁 Təkrarlanan ödənişlər${db.recurring.length ? ' (' + db.recurring.length + ')' : ''}</summary><div class="fold-body">
+    ${db.recurring.map(r => `<div class="item"><div class="grow"><div>${esc(r.note || r.cat)}</div><small>Hər ayın ${r.day}-i · ${esc(r.cat)}</small></div><span class="amt" style="color:var(--no)">−${money(r.amount)}</span><button class="x" data-act="rcd" data-id="${esc(r.id)}">✕</button></div>`).join('') || '<small>Hələ yoxdur. İcarə, internet, kommunal kimi hər ay təkrarlananları əlavə edin, vaxtı çatanda özü xərc kimi yazılacaq.</small>'}
+    <form data-form="recur" class="row" style="margin-top:10px">
+      <input name="note" placeholder="Ad (məs. İcarə)" required maxlength="60">
+      <input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Məbləğ ₼" required>
+      <select name="cat">${CATS.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+      <input name="day" type="number" min="1" max="28" inputmode="numeric" placeholder="Ayın günü (1–28)" required>
+      <button class="btn" style="flex:1 1 100%">Əlavə et</button></form></div></details>`;
+  return h;
+}
+function applyRecurring() {
+  const now = new Date(), cm = now.getFullYear() + '-' + pad(now.getMonth() + 1), td = now.getDate();
+  let changed = false;
+  db.recurring.forEach(r => {
+    if (!r.last) return;
+    let [y, m] = r.last.split('-').map(Number);
+    for (let i = 0; i < 24; i++) {
+      m++; if (m > 12) { m = 1; y++; }
+      const key = y + '-' + pad(m);
+      if (key > cm || (key === cm && r.day > td)) break;
+      db.expenses.push({id: uid(), amount: r.amount, cat: r.cat, note: r.note, date: key + '-' + pad(r.day), auto: true});
+      r.last = key; changed = true;
+    }
+  });
+  if (changed) save();
+  return changed;
+}
+
+/* Tez əlavə: + düyməsi */
+let qType = 'task';
+function qRender() {
+  const q = $('#quick'); if (!q) return;
+  const body = qType === 'task'
+    ? `<input name="text" placeholder="Nə etməlisiniz?" required maxlength="200" autocomplete="off"><input type="date" name="date" value="${today()}" required>`
+    : `<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Məbləğ ₼" required autocomplete="off">
+       <select name="cat">${(qType === 'in' ? ['Maaş', 'Əlavə gəlir', 'Hədiyyə', 'Satış', 'Digər'] : CATS).map(c => `<option>${esc(c)}</option>`).join('')}</select>
+       <input name="note" placeholder="Qeyd (ixtiyari)" maxlength="100" autocomplete="off">`;
+  q.innerHTML = `<div class="more-bg" data-act="qclose"></div><div class="more-sheet quick-sheet">
+    <div class="sheet-grip"></div><b class="sheet-title">Tez əlavə</b>
+    <div class="seg" style="margin:10px 0">${[['task', '✅ İş'], ['out', '− Xərc'], ['in', '＋ Gəlir']].map(([k, l]) => `<button type="button" data-act="qtype" data-v="${k}" class="${qType === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <form data-form="quick" class="qform">${body}<button class="btn">Əlavə et</button></form></div>`;
+}
+function qOpen() { qRender(); $('#quick').hidden = false; setTimeout(() => $('#quick input')?.focus(), 120); }
+const qClose = () => { const q = $('#quick'); if (q) q.hidden = true; };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'fab') return $('#quick').hidden ? qOpen() : qClose();
+  if (a === 'qclose') return qClose();
+  if (a === 'qtype') { qType = b.dataset.v; return qRender(); }
+  if (a === 'rcd') { if (confirm('Silinsin?')) { db.recurring = db.recurring.filter(x => x.id !== b.dataset.id); save(); render(); } return; }
+  if (a === 'bk-share') {
+    const name = 'gundelik-' + today() + '.json', file = new File([JSON.stringify({db})], name, {type: 'application/json'});
+    try {
+      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'Gündəlik yedək'}); return toast('Göndərildi'); }
+    } catch (err) { if (err && err.name === 'AbortError') return; }
+    toast('Bu brauzer paylaşmağı dəstəkləmir, fayl yüklənir');
+    const l = document.createElement('a'); l.href = URL.createObjectURL(file); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+  }
+});
+
 /* ---------- Hadisələr ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -761,9 +901,9 @@ document.addEventListener('click', async e => {
   const ask = t => confirm(t || 'Silinsin?');
   if (a === 'menu') { $('#nav').classList.add('open'); $('.nav-shade').classList.add('show'); return; }
   if (a === 'menu-close') { $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); return; }
-  if (a === 'more') { $('#more').hidden = !$('#more').hidden; return; }
+  if (a === 'more') { qClose(); $('#more').hidden = !$('#more').hidden; return; }
   if (a === 'moreclose') { $('#more').hidden = true; return; }
-  if (a === 'tab') { if (!TITLES[v]) return; $('#more').hidden = true; tab = v; editNote = null; lnk = null; $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); render(); return; }
+  if (a === 'tab') { if (!TITLES[v]) return; $('#more').hidden = true; qClose(); tab = v; editNote = null; lnk = null; $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); render(); return; }
   if (a === 'bk') { return refreshBaku(); }
   if (a === 'ncat') { newsCat = v; nxOpen = -1; return render(); }
   if (a === 'finform') { finType = v; return render(); }
@@ -786,7 +926,14 @@ document.addEventListener('click', async e => {
   if (a === 'nx') { nxOpen = nxOpen === +id ? -1 : +id; return render(); }
   if (a === 'tvd') { if (ask()) { db.tvs = db.tvs.filter(x => x.id !== id); if (tvSel === id) tvSel = null; save(); render(); } return; }
   if (a === 'tf') { tfilter = v; return render(); }
-  if (a === 'tt') { const t = db.tasks.find(x => x.id === id); if (t) t.done = !t.done; save(); return render(); }
+  if (a === 'tt') {
+    const t = db.tasks.find(x => x.id === id);
+    if (t) {
+      t.done = !t.done;
+      if (t.done && t.repeat && !t.spawned) { t.spawned = true; db.tasks.push({id: uid(), text: t.text, date: nextDate(t.date, t.repeat), done: false, remind: false, repeat: t.repeat}); toast('🔁 Növbəti təkrar əlavə olundu'); }
+    }
+    save(); return render();
+  }
   if (a === 'td') { if (ask()) { db.tasks = db.tasks.filter(x => x.id !== id); save(); render(); } return; }
   if (a === 'ed') { if (ask()) { db.expenses = db.expenses.filter(x => x.id !== id); save(); render(); } return; }
   if (a === 'ne') { editNote = id; render(); return window.scrollTo(0, 0); }
@@ -828,7 +975,7 @@ $('#imp').addEventListener('change', async e => {
   try {
     const j = JSON.parse(await f.text());
     if (!j.db || !confirm('Mövcud məlumatlar yenisi ilə əvəzlənəcək. Davam edilsin?')) return;
-    db = {tasks: j.db.tasks || [], expenses: j.db.expenses || [], incomes: j.db.incomes || [], notes: j.db.notes || [], favorites: j.db.favorites || [], settings: j.db.settings || {theme:'auto',accent:'#2563eb',font:16}, tvs: j.db.tvs || [], markets: j.db.markets || [], music: j.db.music || []}; save();
+    db = {tasks: j.db.tasks || [], expenses: j.db.expenses || [], incomes: j.db.incomes || [], notes: j.db.notes || [], favorites: j.db.favorites || [], settings: j.db.settings || {theme:'auto',accent:'#2563eb',font:16}, tvs: j.db.tvs || [], markets: j.db.markets || [], budgets: j.db.budgets || {}, recurring: j.db.recurring || [], music: j.db.music || []}; save();
     toast('Bərpa olundu'); render();
   } catch (err) { toast('Fayl oxunmadı'); }
 });
@@ -836,6 +983,26 @@ $('#imp').addEventListener('change', async e => {
 document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, k = f.dataset.form, d = Object.fromEntries(new FormData(f));
+  if (k === 'budgets') {
+    db.budgets = {}; CATS.forEach(c => { const v = parseFloat(d['b_' + c]); if (v > 0) db.budgets[c] = v; });
+    save(); toast('Limitlər saxlanıldı'); return render();
+  }
+  if (k === 'recur') {
+    const amount = parseFloat(d.amount), day = parseInt(d.day, 10);
+    if (!(amount > 0) || !(day >= 1 && day <= 28)) return toast('Məbləğ və gün (1–28) düz olmalıdır');
+    const n = new Date(), cm = n.getFullYear() + '-' + pad(n.getMonth() + 1), pm = new Date(n.getFullYear(), n.getMonth() - 1, 1);
+    db.recurring.push({id: uid(), note: d.note.trim(), amount, cat: d.cat, day, last: day < n.getDate() ? cm : pm.getFullYear() + '-' + pad(pm.getMonth() + 1)});
+    applyRecurring(); save(); toast('Əlavə olundu'); return render();
+  }
+  if (k === 'quick') {
+    if (qType === 'task') db.tasks.push({id: uid(), text: (d.text || '').trim(), date: d.date || today(), done: false, remind: false, repeat: ''});
+    else {
+      const amount = parseFloat(d.amount); if (!(amount > 0)) return toast('Məbləği düzgün daxil edin');
+      const item = {id: uid(), amount, cat: d.cat, note: (d.note || '').trim(), date: today()};
+      if (qType === 'in') db.incomes.push(item); else { db.expenses.push(item); budgetWarn(item, 'out'); }
+    }
+    save(); qClose(); if (qType === 'task') toast('İş əlavə olundu'); else if (!$('.toast')) toast('Əlavə olundu'); return render();
+  }
   if (k === 'linkgo') {
     const u = fixUrl(d.url); if (!u) return toast('Link düz deyil');
     lnk = {name: (d.name || '').trim() || hostOf(u), url: u}; try { history.pushState({o: 1}, ''); } catch (_) {} return render();
@@ -848,12 +1015,12 @@ document.addEventListener('submit', async e => {
       item = {id: uid(), name: d.name.trim(), url: u.href}; }
     db.tvs.push(item); save(); return render();
   }
-  if (k === 'task') { db.tasks.push({id: uid(), text: d.text.trim(), date: d.date, done: false, remind:false}); save(); return render(); }
+  if (k === 'task') { db.tasks.push({id: uid(), text: d.text.trim(), date: d.date, done: false, remind:false, repeat: d.repeat || ''}); save(); return render(); }
   if (k === 'finance') {
     const amount = parseFloat(d.amount); if (!(amount > 0)) return toast('Məbləği düzgün daxil edin');
     const item={id:uid(),amount,cat:d.cat,note:d.note.trim(),date:d.date};
     if(d.kind==='in') db.incomes.push(item); else db.expenses.push(item);
-    month=d.date.slice(0,7);save();return render();
+    month=d.date.slice(0,7);save();budgetWarn(item,d.kind);return render();
   }
   if (k === 'note') {
     if (editNote) { const n = db.notes.find(x => x.id === editNote); if (n) { n.title = d.title.trim(); n.text = d.text; n.ts = Date.now(); } editNote = null; }
@@ -870,6 +1037,7 @@ function checkDueReminders() {
     sessionStorage.setItem('gd_reminded_'+today(),'1');
   }
 }
+applyRecurring();
 checkDueReminders();
 render();
 </script>

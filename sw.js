@@ -1,5 +1,5 @@
 // Gündəlik: oflayn açılış üçün sadə service worker
-const CACHE = 'gundelik-v11';
+const CACHE = 'gundelik-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.svg'];
 
 self.addEventListener('install', e => {
