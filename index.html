@@ -157,6 +157,27 @@ html.lt nav{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(16,24,4
 nav button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:78px;min-height:0;padding:8px 8px;margin:0;border:0;border-radius:22px;background:none;color:var(--mut);font-size:11.5px;line-height:1.1;text-align:center;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
 nav button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:color-mix(in srgb,var(--pr) 18%,transparent);color:var(--prt);font-weight:700}
+
+/* Daha az qarışıq alt menyu: 4 əsas + "Daha çox" */
+nav button{flex:1 1 0;min-width:0;padding:9px 4px}
+#more[hidden]{display:none}
+.more-bg{position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.more-sheet{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;z-index:19;background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:moreUp .18s ease-out}
+@keyframes moreUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.more-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 4px;border:1px solid var(--bd);border-radius:20px;background:var(--card2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.more-grid button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.more-grid button.on{background:color-mix(in srgb,var(--pr) 18%,var(--card2));border-color:var(--pr);color:var(--prt)}
+
+/* Açılan səhifə: interfeyslə sıxlıq olmasın */
+.pageview{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 223px);height:calc(100dvh - 223px - env(safe-area-inset-bottom));min-height:300px}
+.pageview.full{height:calc(100vh - 100px);height:calc(100dvh - 100px - env(safe-area-inset-bottom))}
+body.viewing{padding-bottom:0}
+body.viewing nav{display:none}
+.pageview ~ .foot{display:none}
+.pv-bar{display:flex;align-items:center;gap:8px;flex:none;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh)}
+.pv-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pv-frame{flex:1;min-height:0;width:100%;border:1px solid var(--bd);border-radius:18px}
 </style>
 </head>
 <body>
@@ -166,6 +187,7 @@ nav button.on{background:color-mix(in srgb,var(--pr) 18%,transparent);color:var(
 <script>try{var __l=JSON.parse(localStorage.getItem('gd_lock'));if(__l&&__l.hash)document.getElementById('lock').hidden=false;}catch(e){}</script>
 <header id="title"><span>Gündəlik</span></header>
 <main id="main"></main>
+<div id="more" hidden></div>
 <nav id="nav"></nav>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 
@@ -211,6 +233,7 @@ const CATS = ['Ərzaq', 'Nəqliyyat', 'Kommunal', 'Əyləncə', 'Sağlamlıq', '
 const TABS = [['home', '🏠', 'Ana səhifə'], ['tasks', '✅', 'İşlər'], ['calendar', '🗓️', 'Təqvim'], ['exp', '💰', 'Maliyyə'], ['timer', '⏱️', 'Taymer'], ['music', '🎧', 'Mahnı dinlə'], ['tv', '📺', 'TV'], ['ln', '🔗', 'Digər'], ['dl', '📥', 'Yüklə'], ['settings', '⚙️', 'Ayarlar']];
 const ICONS = {
   timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3.5h5"/>',
+  more: '<circle cx="5.5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor"/>',
   home: '<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-3V14h-7v6.5h-3A1.5 1.5 0 0 1 4 19z"/>',
   tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/>',
   calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
@@ -320,10 +343,12 @@ function vCalendar() {
     <button class="btn sec sm" data-act="tab" data-v="tasks">Tapşırıq əlavə et</button></div>`;
 }
 let calSelected=today();
+function pageView(o) {
+  const bar = o.back ? `<div class="pv-bar"><button class="btn sec sm" data-act="${o.back}">← Geri</button><b class="pv-title">${o.icon} ${esc(o.name)}</b>${o.ext ? `<a class="btn sec sm" href="${esc(o.ext)}" target="_blank" rel="noopener noreferrer" aria-label="Brauzerdə aç">↗</a>` : ''}</div>` : '';
+  return `<div class="pageview ${o.full ? 'full' : ''}">${bar}<iframe class="pv-frame" src="${esc(o.url)}" title="${esc(o.name)}" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="background:${o.bg || '#fff'}"></iframe></div>`;
+}
 function vMusic() {
-  return `<iframe src="https://mp3indir.melodi.az/" title="Mahnı dinlə" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
-    style="width:100%;height:76vh;border:1px solid var(--bd);border-radius:18px;background:#fff"></iframe>
-    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir.</p>`;
+  return pageView({url: 'https://mp3indir.melodi.az/', name: 'Mahnı dinlə'});
 }
 function vSettings() {
   const st=db.settings;
@@ -353,11 +378,7 @@ const ytSrc = t => 'https://www.' + (tvAlt ? 'youtube.com' : 'youtube-nocookie.c
 function vTv() {
   db.tvs = db.tvs.filter(x => (x.ref && /^[\w-]+$/.test(x.ref)) || (x.url && /^https?:\/\//.test(x.url)));
   const all = TV.concat(db.tvs), cur = all.find(x => x.id === tvSel);
-  if (cur) return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b>📺 ${esc(cur.name)}</b>
-        <button class="btn sec sm" data-act="tvx">← Geri</button></div>
-    <iframe src="${esc(cur.url || ytSrc(cur))}" title="${esc(cur.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-    style="width:100%;height:72vh;border:1px solid var(--bd);border-radius:12px;background:#000"></iframe>
-    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir.</p>`;
+  if (cur) return pageView({icon: '📺', name: cur.name, url: cur.url || ytSrc(cur), back: 'tvx', full: true, bg: '#000', ext: cur.url || ''});
   const row = (x, del) => `<div class="item" data-act="tvp" data-id="${x.id}" style="cursor:pointer">
     <span>📺</span><div class="grow"><b>${esc(x.name)}</b></div>${del ? `<button class="x" data-act="tvd" data-id="${x.id}">✕</button>` : ''}</div>`;
   const grp = g => `<div class="note-t" style="margin:14px 0 8px">${g}</div>${TV.filter(x => x.g === g).map(x => row(x, false)).join('')}`;
@@ -378,16 +399,12 @@ function fixUrl(v) {
 }
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 function vLinks() {
-  if (lnk) return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:nowrap"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ${esc(lnk.name)}</b>
-    <span style="display:flex;gap:6px;flex:none"><a class="btn sec sm" href="${esc(lnk.url)}" target="_blank" rel="noopener noreferrer" aria-label="Brauzerdə aç">↗</a><button class="btn sec sm" data-act="lnx">← Geri</button></span></div>
-    <iframe src="${esc(lnk.url)}" title="${esc(lnk.name)}" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
-    style="width:100%;height:76vh;border:1px solid var(--bd);border-radius:18px;background:#fff"></iframe>
-    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir. Bu halda ↗ düyməsi ilə brauzerdə açın.</p>`;
+  if (lnk) return pageView({icon: '🔗', name: lnk.name, url: lnk.url, back: 'lnx', full: true, ext: lnk.url});
   const saved = db.markets.map(x => `<div class="item" data-act="lno" data-id="${esc(x.id)}" style="cursor:pointer">
       <span style="font-size:22px">🔗</span><div class="grow"><b>${esc(x.name)}</b><small style="display:block;overflow-wrap:anywhere">${esc(hostOf(x.url))}</small></div>
       <button class="x" data-act="lnd" data-id="${esc(x.id)}" aria-label="Sil">✕</button></div>`).join('');
   return `<form data-form="linkgo" class="card" style="display:flex;flex-direction:column;gap:10px">
-      <b>Link aç</b><small>Linki yazın, səhifə tətbiqin içində açılsın. İstəsəniz ad verib yadda saxlayın.</small>
+      <b>Link aç</b><small>Linki yazın, səhifə tətbiqin içində açılsın. İstəsəniz ad verib yadda saxlayın. Bəzi saytlar çərçivədə açılmır, belə olsa açılmış səhifədəki ↗ düyməsi ilə brauzerdə açın.</small>
       <input style="flex:none" name="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Link (məs. site.az)" required maxlength="300">
       <input style="flex:none" name="name" placeholder="Ad (yadda saxlamaq üçün, ixtiyari)" maxlength="60">
       <div class="row"><button class="btn" style="flex:1">Aç</button><button type="button" class="btn sec" data-act="lnsave" style="flex:1">☆ Yadda saxla</button></div></form>` +
@@ -561,11 +578,14 @@ function vBaku() {
 
 function render() {
   $('#title').innerHTML = `<span>${TITLES[tab]}</span><button class="theme-toggle" data-act="theme" aria-label="Rejimi dəyiş">${document.documentElement.classList.contains('dk') ? '☀️' : '🌙'}</button>`;
-  const oldList = $('#nav .drawer-list'), sl = oldList ? oldList.scrollLeft : null;
-  $('#nav').innerHTML = `<div class="drawer-list">${TABS.map(([k, i, l]) => `<button data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>${l}</button>`).join('')}</div>`;
-  const nl = $('#nav .drawer-list'), nb = nl.querySelector('.on');
-  if (sl !== null) nl.scrollLeft = sl; else if (nb) nl.scrollLeft = nb.offsetLeft - (nl.clientWidth - nb.offsetWidth) / 2;
+  const MAIN = TABS.slice(0, 4), MORE = TABS.slice(4), moreOn = MORE.some(t => t[0] === tab);
+  const btn = (k, l, on, act, extra) => `<button data-act="${act}" ${extra} class="${on ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>${l}</button>`;
+  $('#nav').innerHTML = `<div class="drawer-list">${MAIN.map(([k, i, l]) => btn(k, l, tab === k, 'tab', `data-v="${k}"`)).join('')}${btn('more', 'Daha çox', moreOn, 'more', '')}</div>`;
+  const wasOpen = $('#more') && !$('#more').hidden;
+  $('#more').innerHTML = `<div class="more-bg" data-act="moreclose"></div><div class="more-sheet"><div class="more-grid">${MORE.map(([k, i, l]) => btn(k, l, tab === k, 'tab', `data-v="${k}"`)).join('')}</div></div>`;
+  $('#more').hidden = !wasOpen;
   $('#main').innerHTML = {home:vHome, tasks: vTasks, calendar:vCalendar, exp: vExp, timer: vTimer, music:vMusic, settings:vSettings, tv: vTv, ln: vLinks, dl: vDl}[tab]() + `<div class="foot"><button class="btn sec sm" data-act="exp-json">Ehtiyat nüsxə</button><button class="btn sec sm" data-act="imp">Bərpa et</button></div>`;
+  const viewing = (tab === 'ln' && !!lnk) || (tab === 'tv' && !!tvSel); document.body.classList.toggle('viewing', viewing); if (viewing) window.scrollTo(0, 0);
 }
 
 /* ---------- Taymer ---------- */
@@ -741,7 +761,9 @@ document.addEventListener('click', async e => {
   const ask = t => confirm(t || 'Silinsin?');
   if (a === 'menu') { $('#nav').classList.add('open'); $('.nav-shade').classList.add('show'); return; }
   if (a === 'menu-close') { $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); return; }
-  if (a === 'tab') { if (!TITLES[v]) return; tab = v; editNote = null; lnk = null; $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); render(); return; }
+  if (a === 'more') { $('#more').hidden = !$('#more').hidden; return; }
+  if (a === 'moreclose') { $('#more').hidden = true; return; }
+  if (a === 'tab') { if (!TITLES[v]) return; $('#more').hidden = true; tab = v; editNote = null; lnk = null; $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); render(); return; }
   if (a === 'bk') { return refreshBaku(); }
   if (a === 'ncat') { newsCat = v; nxOpen = -1; return render(); }
   if (a === 'finform') { finType = v; return render(); }
