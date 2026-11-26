@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<script>try{var __d=JSON.parse(localStorage.getItem('gd_db'))||{},__t=localStorage.getItem('gd_themev2')?((__d.settings||{}).theme||'dark'):'dark',__dk=__t==='dark'||(__t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.className=__dk?'dk':'lt';}catch(e){document.documentElement.className='dk';}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gündəlik">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Gündəlik</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7587;--pr:#2563eb;--bd:#e3e7ef;--ok:#16a34a;--no:#dc2626;--app-font:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#192032;--tx:#e8ecf5;--mut:#8f9bb3;--pr:#5b8cff;--bd:#2a334a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:var(--app-font)/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{padding:16px 16px 8px;font-size:22px;font-weight:700}
+main{padding:0 12px 12px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0;flex:1 1 140px}
+textarea{width:100%;min-height:110px;resize:vertical;flex:1 1 100%}
+input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--pr)}
+.btn{font:inherit;font-weight:600;background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 16px;flex:none}
+.btn.sec{background:var(--bd);color:var(--tx)}
+.btn.sm{padding:6px 10px;font-size:14px}
+.x{background:none;border:0;color:var(--no);font-size:18px;padding:6px 10px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit}
+.seg button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item.done .grow>div{text-decoration:line-through;color:var(--mut)}
+.grow{flex:1;min-width:0;word-break:break-word}
+small{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+.big{font-size:30px;font-weight:700}
+.bar{height:8px;border-radius:4px;background:var(--bd);margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pr)}
+.cat{display:flex;justify-content:space-between;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1 0 64px;min-width:64px;border:0;background:none;color:var(--mut);font:inherit;font-size:10px;padding:9px 2px}
+nav button span{display:block;font-size:18px}
+nav button.on{color:var(--pr);font-weight:700}
+.amt{font-weight:700;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:9}
+.note-t{font-weight:700}
+.warn{color:var(--mut);font-size:13px;margin:8px 0 0}
+.foot{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.wtop{display:flex;align-items:center;gap:14px}
+.wico{font-size:52px;line-height:1}
+.wrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bd);font-size:15px}
+.nitem{cursor:pointer;display:block;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(20,35,65,.045);transition:border-color .15s}
+.nitem:active{border-color:var(--pr)}
+.nitem-title{font-size:17px;line-height:1.48;font-weight:700;letter-spacing:-.15px;overflow-wrap:anywhere}
+.nmeta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;color:var(--mut);font-size:12px}
+.nsource{font-weight:700;color:var(--pr)}
+.ncat{display:inline-flex;align-items:center;border-radius:20px;background:var(--bg);border:1px solid var(--bd);padding:3px 8px;font-size:11px;font-weight:600;color:var(--mut)}
+.nbody{border-top:1px solid var(--bd);margin-top:12px;padding-top:12px;font-size:16px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.nhint{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:12px}
+.nfilters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:thin}
+.nfilters button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:20px;padding:7px 12px;font:inherit;font-size:13px}
+.nfilters button.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:700}
+.nsearch{width:100%;margin:7px 0 10px;flex:none}
+.news-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 5px}
+.news-head .note-t{font-size:20px}
+.news-count{font-size:12px;color:var(--mut)}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dash-tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;min-width:0}
+.dash-tile b{display:block;font-size:22px;margin-top:4px;overflow-wrap:anywhere}
+.dash-tile small{font-size:12px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day-cell{border:1px solid var(--bd);border-radius:9px;min-height:54px;padding:5px 2px;text-align:center;background:var(--card);font-size:12px}
+.day-cell.today{border:2px solid var(--pr)}
+.day-cell.marked{background:color-mix(in srgb,var(--pr) 12%,var(--card))}
+.day-cell button{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;padding:0}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:var(--bg);border:1px solid var(--bd);font-size:12px}
+.finance-type{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.favorite-btn{border:1px solid var(--bd);background:var(--bg);color:var(--pr);border-radius:9px;padding:5px 9px;font:inherit}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.setting-row:last-child{border-bottom:0}
+@media(max-width:380px){.dash-grid{grid-template-columns:1fr}}
+
+/* Kilid ekranı və taymer */
+#lock{position:fixed;inset:0;z-index:9999;background:#080808;color:#fff;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#lock[hidden]{display:none}
+.lk-box{width:min(320px,86vw);text-align:center}
+.lk-ic{font-size:42px;margin-bottom:8px}
+#lkTitle{font-size:18px;font-weight:600}
+#lkDots{display:flex;justify-content:center;gap:16px;margin:22px 0 6px;height:16px}
+#lkDots i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#lkDots i.on{background:#fff}
+#lkDots.shake{animation:lkshake .35s}
+@keyframes lkshake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+#lkMsg{min-height:20px;color:#ff7468;font-size:14px;margin-bottom:10px}
+.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center}
+.lk-pad button{width:72px;height:72px;border-radius:50%;border:0;background:#333437;color:#fff;font:inherit;font-size:28px;cursor:pointer}
+.lk-pad button:active{background:#5a5c61}
+.lk-pad .sp{visibility:hidden}
+#lkCancel{margin-top:18px;background:none;border:0;color:#a3a3a8;font:inherit;font-size:15px;cursor:pointer}
+#tmBanner{position:fixed;top:0;left:0;right:0;z-index:900;background:#e11d1d;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+#tmBanner button{border:0;border-radius:10px;padding:8px 14px;background:#fff;color:#000;font:inherit;font-weight:700}
+/* ===== Müasir görünüş: iki rejim, bir dizayn sistemi ===== */
+html.dk{--bg:#0e1116;--card:#171b22;--card2:#1f2530;--tx:#eef1f6;--mut:#98a2b3;--bd:#2a303c;--ok:#4ade80;--no:#f87171;--prt:color-mix(in srgb,var(--pr) 62%,#fff);--sh:none}
+html.lt{--bg:#f3f5f9;--card:#ffffff;--card2:#eef1f6;--tx:#141a26;--mut:#667085;--bd:#e4e8f0;--ok:#16a34a;--no:#dc2626;--prt:var(--pr);--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.05)}
+body{background:var(--bg);color:var(--tx);padding-bottom:120px;-webkit-font-smoothing:antialiased;transition:background-color .2s,color .2s}
+.menu-toggle,.nav-shade{display:none!important}
+header#title{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:14px 16px;font-size:22px;font-weight:800;letter-spacing:-.3px;color:var(--tx);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.theme-toggle{margin-left:auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:21px;line-height:1;cursor:pointer;box-shadow:var(--sh)}
+main{max-width:640px;margin:0 auto;padding:14px 14px 12px}
+.card,.item,.dash-tile,.nitem{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+.card{border-radius:20px;padding:16px;margin-bottom:14px}
+.item{border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.dash-tile{border-radius:18px;padding:15px}
+.nitem{border-radius:18px;padding:16px;margin-bottom:12px}
+.nitem:active{border-color:var(--pr)}
+input,select,textarea{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 25%,transparent)}
+::placeholder{color:var(--mut);opacity:.8}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:14px;padding:12px 18px;min-height:46px;font-weight:700;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.97);filter:brightness(.92)}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
+.btn.sm{min-height:38px;padding:8px 12px;border-radius:12px}
+.seg{background:var(--card2);padding:4px;border-radius:16px;border:1px solid var(--bd)}
+.seg button{border:0;background:none;color:var(--mut);border-radius:12px;font-weight:600;min-height:40px}
+.seg button.on,.nfilters button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.nfilters button{background:var(--card);border-color:var(--bd);color:var(--mut);min-height:38px}
+.ncat,.pill,.favorite-btn{background:var(--card2);color:var(--prt);border:1px solid var(--bd)}
+small,.warn,.news-count{color:var(--mut)}
+.nsource{color:var(--prt)}
+.x{color:var(--no);border-radius:10px;min-width:40px;min-height:40px}
+.bar{height:10px;border-radius:6px;background:var(--card2)}
+.bar i{border-radius:6px}
+.setting-row{border-bottom:1px solid var(--bd);min-height:52px}
+.warn{line-height:1.5}
+.foot{padding-bottom:18px}
+.toast{bottom:124px;background:var(--tx);color:var(--bg);box-shadow:0 8px 24px #0004;font-weight:600}
+/* Təqvim */
+.day-cell{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;min-height:56px;box-shadow:none}
+.day-cell.marked{background:color-mix(in srgb,var(--pr) 14%,var(--card))}
+.day-cell.sel{background:color-mix(in srgb,var(--pr) 28%,var(--card));border:2px solid var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 22%,transparent)}
+.day-cell.today,.day-cell.today.marked,.day-cell.today.sel{background:#fff;color:#000;border:2px solid #e11d1d}
+.day-cell.today button,.day-cell.today small{color:#000!important}
+.day-cell.today.sel{outline:3px solid var(--pr);outline-offset:1px;box-shadow:none}
+/* Alt menyu: üzən şüşə kapsul */
+body{padding-bottom:124px}
+nav{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:620px;height:auto;margin:0 auto;display:block;transform:none;transition:none;overflow:hidden;border:1px solid var(--bd);border-radius:30px;padding:7px 6px;z-index:20;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.dk nav{background:rgba(28,32,41,.9);box-shadow:0 10px 30px #0008}
+html.lt nav{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(16,24,40,.16)}
+#nav .drawer-list{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#nav .drawer-list::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:78px;min-height:0;padding:8px 8px;margin:0;border:0;border-radius:22px;background:none;color:var(--mut);font-size:11.5px;line-height:1.1;text-align:center;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+nav button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:color-mix(in srgb,var(--pr) 18%,transparent);color:var(--prt);font-weight:700}
+</style>
+</head>
+<body>
+<div id="lock" hidden><div class="lk-box"><div class="lk-ic">🔒</div><div id="lkTitle">PIN-i daxil edin</div><div id="lkDots"></div><div id="lkMsg"></div>
+<div class="lk-pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="sp" tabindex="-1">0</button><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Sil">⌫</button></div>
+<button type="button" id="lkCancel" data-k="cancel" hidden>Ləğv et</button></div></div>
+<script>try{var __l=JSON.parse(localStorage.getItem('gd_lock'));if(__l&&__l.hash)document.getElementById('lock').hidden=false;}catch(e){}</script>
+<header id="title"><span>Gündəlik</span></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fmtDate = s => { const p = (s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : s; };
+const money = n => (Math.round(n * 100) / 100).toLocaleString('az', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₼';
+
+let db = null;
+try { db = JSON.parse(localStorage.getItem('gd_db')); } catch (e) {}
+db = db || {tasks: [], expenses: [], incomes: [], notes: [], favorites: [], tvs: []};
+db.tasks = db.tasks || []; db.expenses = db.expenses || []; db.incomes = db.incomes || [];
+db.markets = db.markets || []; db.music = db.music || []; db.notes = db.notes || []; db.favorites = db.favorites || []; db.tvs = db.tvs || [];
+db.settings = db.settings || {theme: 'dark', accent: '#2563eb', font: 16};
+try { if (!localStorage.getItem('gd_themev2')) { db.settings.theme = 'dark'; localStorage.setItem('gd_themev2', '1'); localStorage.setItem('gd_db', JSON.stringify(db)); } } catch (e) {}
+const save = () => { try { localStorage.setItem('gd_db', JSON.stringify(db)); } catch (e) { toast('Yadda saxlamaq alınmadı'); } };
+
+function toast(t) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1800);
+}
+
+/* ---------- Görünüşlər ---------- */
+let tab = 'home', tfilter = 'today', month = today().slice(0, 7), editNote = null;
+let calMonth = today().slice(0, 7);
+function applySettings() {
+  const st = db.settings || {};
+  const dark = st.theme === 'dark' || (st.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  document.documentElement.classList.toggle('dk', dark); document.documentElement.classList.toggle('lt', !dark);
+  document.documentElement.style.setProperty('--pr', st.accent || '#2563eb');
+  document.documentElement.style.setProperty('--app-font', (st.font || 16) + 'px');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#080808' : '#f4f6fb';
+}
+applySettings();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (db.settings.theme === 'auto') { applySettings(); render(); } }); } catch (e) {}
+const CATS = ['Ərzaq', 'Nəqliyyat', 'Kommunal', 'Əyləncə', 'Sağlamlıq', 'Geyim', 'Digər'];
+const TABS = [['home', '🏠', 'Ana səhifə'], ['tasks', '✅', 'İşlər'], ['calendar', '🗓️', 'Təqvim'], ['exp', '💰', 'Maliyyə'], ['timer', '⏱️', 'Taymer'], ['music', '🎧', 'Mahnı dinlə'], ['tv', '📺', 'TV'], ['ln', '🔗', 'Digər'], ['dl', '📥', 'Yüklə'], ['settings', '⚙️', 'Ayarlar']];
+const ICONS = {
+  timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3.5h5"/>',
+  home: '<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-3V14h-7v6.5h-3A1.5 1.5 0 0 1 4 19z"/>',
+  tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  exp: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10.5h17M7 15h3"/>',
+  music: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.8"/><rect x="16.5" y="14" width="4" height="6" rx="1.8"/>',
+  notes: '<path d="M6 3.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8.5 11h7M8.5 15h5"/>',
+  baku: '<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.6 4.5 4.5 0 0 0 7 18.5z"/>',
+  tv: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M8.5 21h7M9 3l3 3 3-3"/>',
+  ln: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  dl: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/>'
+};
+const TITLES = {home: 'Gündəlik', tasks: 'Tapşırıqlar və xatırlatmalar', calendar: 'Təqvim', exp: 'Gəlir və xərclər', timer: 'Taymer', music: 'Mahnı dinlə', tv: 'Canlı TV', ln: 'Digər', dl: 'Yükləyicilər', settings: 'Dizayn və fərdiləşdirmə'};
+
+function vTasks() {
+  const t = today();
+  const list = db.tasks.filter(x => tfilter === 'all' || x.date === t).sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
+  const left = db.tasks.filter(x => x.date === t && !x.done).length;
+  return `<form data-form="task" class="card row">
+    <input name="text" placeholder="Yeni iş..." required maxlength="200">
+    <input type="date" name="date" value="${t}" required>
+    <button class="btn">Əlavə et</button></form>
+  <div class="seg"><button data-act="tf" data-v="today" class="${tfilter === 'today' ? 'on' : ''}">Bu gün (${left})</button>
+  <button data-act="tf" data-v="all" class="${tfilter === 'all' ? 'on' : ''}">Hamısı</button></div>
+  ${list.length ? list.map(x => `<div class="item ${x.done ? 'done' : ''}">
+    <input type="checkbox" data-act="tt" data-id="${x.id}" ${x.done ? 'checked' : ''}>
+    <div class="grow"><div>${esc(x.text)}</div><small>${fmtDate(x.date)}${x.remind ? ' · 🔔 Xatırlatma' : ''}</small></div>
+    <button class="btn sec sm" data-act="tr" data-id="${x.id}" title="Xatırlatma">🔔</button>
+    <button class="x" data-act="td" data-id="${x.id}">✕</button></div>`).join('') : '<p class="empty">İş yoxdur</p>'}`;
+}
+
+function vExp() {
+  const out = db.expenses.filter(x => x.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
+  const inc = db.incomes.filter(x => x.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
+  const totalOut = out.reduce((s, x) => s + x.amount, 0), totalIn = inc.reduce((s, x) => s + x.amount, 0);
+  const rows = [...out.map(x => ({...x, kind:'out'})), ...inc.map(x => ({...x, kind:'in'}))].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="seg"><button data-act="finform" data-v="out" class="${finType === 'out' ? 'on' : ''}">− Xərc əlavə et</button><button data-act="finform" data-v="in" class="${finType === 'in' ? 'on' : ''}">＋ Gəlir əlavə et</button></div>
+  <form data-form="finance" class="card row">
+    <input type="hidden" name="kind" value="${finType}">
+    <input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Məbləğ ₼" required>
+    <select name="cat">${(finType === 'in' ? ['Maaş','Əlavə gəlir','Hədiyyə','Satış','Digər'] : CATS).map(c => `<option>${c}</option>`).join('')}</select>
+    <input name="note" placeholder="Qeyd (ixtiyari)" maxlength="100">
+    <input type="date" name="date" value="${today()}" required>
+    <button class="btn">${finType === 'in' ? 'Gəliri yadda saxla' : 'Xərci yadda saxla'}</button>
+  </form>
+  <div class="card"><div class="row" style="align-items:center;justify-content:space-between">
+    <input type="month" id="month" value="${month}" style="flex:none">
+    <span class="pill">${fmtDate(month + '-01')}</span></div>
+    <div class="dash-grid">
+      <div class="dash-tile"><small>Ümumi gəlir</small><b style="color:var(--ok)">${money(totalIn)}</b></div>
+      <div class="dash-tile"><small>Ümumi xərc</small><b style="color:var(--no)">${money(totalOut)}</b></div>
+    </div><div style="margin-top:12px"><small>Ayın balansı</small><div class="big" style="color:${totalIn-totalOut>=0?'var(--ok)':'var(--no)'}">${money(totalIn-totalOut)}</div></div>
+  </div>
+  ${rows.length ? rows.map(x => `<div class="item"><div class="grow"><div>${x.kind==='in'?'🟢 Gəlir':'🔴 Xərc'} · ${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}</div><small>${fmtDate(x.date)}</small></div>
+    <span class="amt" style="color:${x.kind==='in'?'var(--ok)':'var(--no)'}">${x.kind==='in'?'+':'−'}${money(x.amount)}</span>
+    <button class="x" data-act="fd" data-kind="${x.kind}" data-id="${x.id}">✕</button></div>`).join('') : '<p class="empty">Bu ayda hələ əməliyyat yoxdur</p>'}`;
+}
+let finType = 'out';
+
+function vNotes() {
+  const n = db.notes.find(x => x.id === editNote);
+  const list = db.notes.slice().sort((a, b) => b.ts - a.ts);
+  return `<form data-form="note" class="card row">
+    <input name="title" placeholder="Başlıq" value="${esc(n?.title)}" maxlength="100" required>
+    <textarea name="text" placeholder="Qeyd...">${esc(n?.text)}</textarea>
+    <button class="btn">${n ? 'Yadda saxla' : 'Əlavə et'}</button>
+    ${n ? '<button type="button" class="btn sec" data-act="nc">Ləğv et</button>' : ''}</form>
+  ${list.length ? list.map(x => `<div class="card"><div class="row" style="justify-content:space-between;align-items:start">
+    <div class="note-t grow">${esc(x.title)}</div>
+    <div style="flex:none"><button class="btn sec sm" data-act="ne" data-id="${x.id}">Düzəlt</button>
+    <button class="x" data-act="nd" data-id="${x.id}">✕</button></div></div>
+    <div style="white-space:pre-wrap;word-break:break-word;margin-top:6px">${esc(x.text)}</div>
+    <small>${new Date(x.ts).toLocaleDateString('az')}</small></div>`).join('') : '<p class="empty">Qeyd yoxdur</p>'}`;
+}
+
+function vHome() {
+  const t = today(), pending = db.tasks.filter(x=>!x.done && x.date===t).length;
+  const inc = db.incomes.filter(x=>x.date.startsWith(t.slice(0,7))).reduce((a,x)=>a+x.amount,0);
+  const out = db.expenses.filter(x=>x.date.startsWith(t.slice(0,7))).reduce((a,x)=>a+x.amount,0);
+  const next = db.tasks.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  return `<div class="card" style="background:linear-gradient(135deg,var(--pr),#647fe8);color:white;border:0">
+    <small style="color:#eef2ff">${new Date().toLocaleDateString('az',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small>
+    <div style="font-size:26px;font-weight:800;margin-top:5px">Salam! 👋</div><div style="opacity:.9">Günün planını buradan idarə et.</div></div>
+    <div class="dash-grid">
+      <div class="dash-tile" data-act="tab" data-v="tasks"><small>Bu gün qalan işlər</small><b>${pending}</b><small>Tapşırıqlar →</small></div>
+      <div class="dash-tile" data-act="tab" data-v="calendar"><small>Bu günün tarixi</small><b>${new Date().getDate()}</b><small>Təqvim →</small></div>
+      <div class="dash-tile" data-act="tab" data-v="exp"><small>Bu ay gəlir</small><b style="color:var(--ok)">${money(inc)}</b></div>
+      <div class="dash-tile" data-act="tab" data-v="exp"><small>Bu ay xərc</small><b style="color:var(--no)">${money(out)}</b></div>
+    </div>
+    <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Yaxın tapşırıqlar</b><button class="btn sec sm" data-act="tab" data-v="tasks">Hamısı</button></div>
+      ${next.length?next.map(x=>`<div class="item"><div class="grow"><b>${esc(x.text)}</b><small>${fmtDate(x.date)}</small></div></div>`).join(''):'<p class="empty">Aktiv tapşırıq yoxdur</p>'}</div>
+    <div class="dash-grid">
+      <button class="btn" data-act="tab" data-v="music" style="grid-column:1/-1">🎧 Mahnı dinlə</button>
+    </div>`;
+}
+function dayDist(k){const p=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};const n=Math.round((p(k)-p(today()))/864e5);return n===0?'Bu gün':n>0?'Bu gündən '+n+' gün sonra':'Bu gündən '+(-n)+' gün əvvəl';}
+function vCalendar() {
+  const [yy,mm]=calMonth.split('-').map(Number), first=new Date(yy,mm-1,1), count=new Date(yy,mm,0).getDate();
+  const offset=(first.getDay()+6)%7, key=d=>calMonth+'-'+pad(d);
+  const taskBy={}; db.tasks.forEach(x=>(taskBy[x.date] ||= []).push(x));
+  let cells=['B.e','Ç.a','Ç','C.a','C','Ş','B'].map(x=>`<div class="day-cell" style="min-height:auto;font-weight:700;background:var(--bg)">${x}</div>`).join('');
+  for(let i=0;i<offset;i++) cells+='<div></div>';
+  for(let d=1;d<=count;d++){const k=key(d), n=(taskBy[k]||[]).length;cells+=`<div class="day-cell ${k===today()?'today':''} ${n?'marked':''} ${k===(calSelected||today())?'sel':''}"><button data-act="calday" data-v="${k}"><b>${d}</b>${n?`<small style="display:block;color:var(--pr)">● ${n}</small>`:''}</button></div>`;}
+  const selected=calSelected || today(), tasks=db.tasks.filter(x=>x.date===selected).sort((a,b)=>a.done-b.done);
+  return `<div class="card"><div class="row" style="align-items:center;justify-content:space-between"><button class="btn sec sm" data-act="calprev">‹</button><b>${first.toLocaleDateString('az',{month:'long',year:'numeric'})}</b><button class="btn sec sm" data-act="calnext">›</button></div><div class="month-grid" style="margin-top:12px">${cells}</div></div>
+    <div class="card"><b>${fmtDate(selected)} üçün tapşırıqlar</b><small style="display:block;margin:2px 0 6px">📅 ${dayDist(selected)}</small>${tasks.length?tasks.map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" data-act="tt" data-id="${x.id}" ${x.done?'checked':''}><div class="grow">${esc(x.text)}</div></div>`).join(''):'<p class="empty">Bu tarix üçün tapşırıq yoxdur</p>'}
+    <button class="btn sec sm" data-act="tab" data-v="tasks">Tapşırıq əlavə et</button></div>`;
+}
+let calSelected=today();
+function vMusic() {
+  return `<iframe src="https://mp3indir.melodi.az/" title="Mahnı dinlə" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
+    style="width:100%;height:76vh;border:1px solid var(--bd);border-radius:18px;background:#fff"></iframe>
+    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir.</p>`;
+}
+function vSettings() {
+  const st=db.settings;
+  return `<div class="card"><b>Görünüş</b>
+    <div class="setting-row"><span>Rəng rejimi</span><select id="themeSet" style="max-width:150px"><option value="dark" ${st.theme==='dark'?'selected':''}>Qaranlıq</option><option value="light" ${st.theme==='light'?'selected':''}>İşıqlı</option><option value="auto" ${st.theme==='auto'?'selected':''}>Avtomatik (telefona görə)</option></select></div>
+    <div class="setting-row"><span>Əsas rəng</span><input id="accentSet" type="color" value="${esc(st.accent)}" style="max-width:70px;flex:none;height:42px;padding:4px"></div>
+    <div class="setting-row"><span>Şrift ölçüsü</span><select id="fontSet" style="max-width:150px"><option value="14" ${st.font===14?'selected':''}>Kiçik</option><option value="16" ${st.font===16?'selected':''}>Normal</option><option value="18" ${st.font===18?'selected':''}>Böyük</option><option value="20" ${st.font===20?'selected':''}>Çox böyük</option></select></div>
+  </div>${lockCard()}<div class="card"><b>Məlumatların qorunması</b><p class="warn">Məlumatlar bu cihazın brauzerində saxlanılır. Telefon və ya brauzer dəyişəndə itirməmək üçün vaxtaşırı ehtiyat nüsxə yaradın.</p><button class="btn sec" data-act="exp-json">Ehtiyat nüsxə yarat</button></div>`;
+}
+
+/* ---------- Canlı TV (yalnız istifadəçinin əlavə etdiyi kanallar) ---------- */
+const TV = [];
+let tvSel = null, tvAlt = false;
+function ytParse(u) {
+  try {
+    const x = new URL(String(u).trim()), h = x.hostname.replace(/^(www|m)\./, ''), v = /^[\w-]{11}$/;
+    if (h === 'youtu.be') { const id = x.pathname.slice(1).split('/')[0]; return v.test(id) ? {kind: 'v', ref: id} : null; }
+    if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+      const id = x.searchParams.get('v'); if (x.pathname === '/watch' && id && v.test(id)) return {kind: 'v', ref: id};
+      let m = x.pathname.match(/^\/(?:live|embed|shorts)\/([\w-]{11})(?:\/|$)/); if (m) return {kind: 'v', ref: m[1]};
+      m = x.pathname.match(/^\/channel\/(UC[\w-]{22})(?:\/|$)/); if (m) return {kind: 'c', ref: m[1]};
+    }
+  } catch (e) {}
+  return null;
+}
+const ytSrc = t => 'https://www.' + (tvAlt ? 'youtube.com' : 'youtube-nocookie.com') + '/embed/' + (t.kind === 'c' ? 'live_stream?channel=' + t.ref + '&' : t.ref + '?') + 'autoplay=1&playsinline=1&rel=0';
+function vTv() {
+  db.tvs = db.tvs.filter(x => (x.ref && /^[\w-]+$/.test(x.ref)) || (x.url && /^https?:\/\//.test(x.url)));
+  const all = TV.concat(db.tvs), cur = all.find(x => x.id === tvSel);
+  if (cur) return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b>📺 ${esc(cur.name)}</b>
+        <button class="btn sec sm" data-act="tvx">← Geri</button></div>
+    <iframe src="${esc(cur.url || ytSrc(cur))}" title="${esc(cur.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+    style="width:100%;height:72vh;border:1px solid var(--bd);border-radius:12px;background:#000"></iframe>
+    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir.</p>`;
+  const row = (x, del) => `<div class="item" data-act="tvp" data-id="${x.id}" style="cursor:pointer">
+    <span>📺</span><div class="grow"><b>${esc(x.name)}</b></div>${del ? `<button class="x" data-act="tvd" data-id="${x.id}">✕</button>` : ''}</div>`;
+  const grp = g => `<div class="note-t" style="margin:14px 0 8px">${g}</div>${TV.filter(x => x.g === g).map(x => row(x, false)).join('')}`;
+  return `<div class="note-t" style="margin:14px 0 8px">Mənim kanallarım</div>
+    ${db.tvs.length ? db.tvs.map(x => row(x, true)).join('') : '<p class="empty">Hələ kanal əlavə edilməyib</p>'}
+    <form data-form="tv" class="card row"><input name="name" placeholder="Kanal adı" required maxlength="60">
+    <input name="url" type="url" placeholder="Kanalın canlı yayım linki" required maxlength="300"><button class="btn">Əlavə et</button></form>
+    <p class="warn">Buraya öz kanalınızın canlı yayım linkini əlavə edin. Bəzi saytlar yayımın tətbiqin içində açılmasına icazə verməyə bilər.</p>`;
+}
+
+/* ---------- Digər: istənilən linki tətbiqin içində aç ---------- */
+// Yadda saxlanan linklər köhnə db.markets massivində qalır, beləliklə əvvəlki əlavə etdikləriniz itmir.
+let lnk = null; // {name, url}
+function fixUrl(v) {
+  v = String(v || '').trim(); if (!v || /\s/.test(v)) return null;
+  if (!/^https?:\/\//i.test(v)) { if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^(javascript|data|file|blob|vbscript):/i.test(v)) return null; v = 'https://' + v; }
+  try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch (e) { return null; }
+}
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+function vLinks() {
+  if (lnk) return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:nowrap"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ${esc(lnk.name)}</b>
+    <span style="display:flex;gap:6px;flex:none"><a class="btn sec sm" href="${esc(lnk.url)}" target="_blank" rel="noopener noreferrer" aria-label="Brauzerdə aç">↗</a><button class="btn sec sm" data-act="lnx">← Geri</button></span></div>
+    <iframe src="${esc(lnk.url)}" title="${esc(lnk.name)}" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
+    style="width:100%;height:76vh;border:1px solid var(--bd);border-radius:18px;background:#fff"></iframe>
+    <p class="warn">Səhifə boş qalırsa, sayt tətbiqin içində açılmağa icazə vermir. Bu halda ↗ düyməsi ilə brauzerdə açın.</p>`;
+  const saved = db.markets.map(x => `<div class="item" data-act="lno" data-id="${esc(x.id)}" style="cursor:pointer">
+      <span style="font-size:22px">🔗</span><div class="grow"><b>${esc(x.name)}</b><small style="display:block;overflow-wrap:anywhere">${esc(hostOf(x.url))}</small></div>
+      <button class="x" data-act="lnd" data-id="${esc(x.id)}" aria-label="Sil">✕</button></div>`).join('');
+  return `<form data-form="linkgo" class="card" style="display:flex;flex-direction:column;gap:10px">
+      <b>Link aç</b><small>Linki yazın, səhifə tətbiqin içində açılsın. İstəsəniz ad verib yadda saxlayın.</small>
+      <input style="flex:none" name="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Link (məs. site.az)" required maxlength="300">
+      <input style="flex:none" name="name" placeholder="Ad (yadda saxlamaq üçün, ixtiyari)" maxlength="60">
+      <div class="row"><button class="btn" style="flex:1">Aç</button><button type="button" class="btn sec" data-act="lnsave" style="flex:1">☆ Yadda saxla</button></div></form>` +
+    (saved ? `<div class="news-head"><span class="note-t">Saxlanılanlar</span></div>${saved}` : '');
+}
+
+/* ---------- Yükləyicilər ---------- */
+const DL = [
+  ['🎵', 'YouTube → mahnı (MP3)', 'YouTube linkini yapışdırıb səsi yükləyin', 'https://y2mate.gs/'],
+  ['🎬', 'TikTok videoları', 'TikTok linkini yapışdırıb videonu yükləyin', 'https://ssstik.io/'],
+  ['📷', 'Instagram', 'Instagram video və şəkil linkini yapışdırıb yükləyin', 'https://fastdl.app/en5IW']
+];
+function vDl() {
+  return DL.map((x) => `<a class="nitem" href="${esc(x[3])}" target="_blank" rel="noopener noreferrer"
+    style="text-decoration:none;color:var(--tx)">
+    <div style="display:flex;gap:12px;align-items:center">
+      <span style="font-size:28px">${x[0]}</span>
+      <div><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>
+      <span style="margin-left:auto;color:var(--pr);font-weight:700">Aç ↗</span>
+    </div></a>`).join('') +
+    `<p class="warn">Seçdiyiniz yükləyici ayrıca brauzer səhifəsində açılır. Linki həmin sayta yapışdırın. Yalnız öz məzmununuzu və ya endirməyə icazəniz olan materialları yükləyin.</p>`;
+}
+
+/* ---------- Bakı: hava və xəbərlər ---------- */
+const WMO = {0:['Açıq','☀️'],1:['Əsasən açıq','🌤️'],2:['Az buludlu','⛅'],3:['Buludlu','☁️'],45:['Dumanlı','🌫️'],48:['Dumanlı','🌫️'],
+  51:['Çiskin','🌦️'],53:['Çiskin','🌦️'],55:['Çiskin','🌦️'],56:['Dondurucu çiskin','🌧️'],57:['Dondurucu çiskin','🌧️'],
+  61:['Yüngül yağış','🌧️'],63:['Yağış','🌧️'],65:['Güclü yağış','🌧️'],66:['Buzlu yağış','🌧️'],67:['Buzlu yağış','🌧️'],
+  71:['Yüngül qar','🌨️'],73:['Qar','❄️'],75:['Güclü qar','❄️'],77:['Qar dənəcikləri','❄️'],
+  80:['Leysan','🌦️'],81:['Leysan','🌧️'],82:['Güclü leysan','⛈️'],85:['Qar leysanı','🌨️'],86:['Qar leysanı','🌨️'],
+  95:['Tufan','⛈️'],96:['Dolu ilə tufan','⛈️'],99:['Dolu ilə tufan','⛈️']};
+const wmo = c => WMO[c] || ['—', '🌡️'];
+const DAYS = ['Bazar', 'B.e.', 'Ç.a.', 'Çərşənbə', 'C.a.', 'Cümə', 'Şənbə'];
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let nxOpen = -1, newsCat = 'Hamısı', newsQuery = '';
+let wx = lsGet('gd_wx2'), news = lsGet('gd_news9'), bkBusy = false, wxErr = false, newsErr = false;
+
+const ft = async (u, ms = 12000) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(u, {signal: c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return r; }
+  finally { clearTimeout(t); }
+};
+let wxMsg = '', newsMsg = '';
+const errTxt = e => e && e.name === 'AbortError' ? 'vaxt bitdi' : (e && e.message) || 'naməlum xəta';
+
+const CITIES = [['Bakı', 40.4093, 49.8671], ['Gədəbəy', 40.5697, 45.8167]];
+async function loadWeather() {
+  try {
+    const cities = await Promise.all(CITIES.map(async ([name, la, lo]) => {
+      const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo +
+        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=Asia%2FBaku';
+      const j = await (await ft(u)).json();
+      if (!j.current || !j.daily) throw new Error('boş cavab');
+      return {name, cur: j.current, daily: j.daily};
+    }));
+    wx = {ts: Date.now(), cities}; wxErr = false; wxMsg = '';
+    try { localStorage.setItem('gd_wx2', JSON.stringify(wx)); } catch (e) {}
+  } catch (e) { wxErr = true; wxMsg = errTxt(e); }
+}
+
+const strip = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500); };
+const dec = t => { const x = document.createElement('textarea'); x.innerHTML = t; return x.value; };
+function parseRss(txt, src) {
+  const doc = new DOMParser().parseFromString(txt, 'text/xml');
+  return Array.from(doc.querySelectorAll('item')).slice(0, 100).map(it => {
+    const d = new Date(it.querySelector('pubDate')?.textContent || '');
+    const full = it.getElementsByTagName('content:encoded')[0]?.textContent || it.querySelector('description')?.textContent || '';
+    return {title: (it.querySelector('title')?.textContent || '').trim(), text: strip(full), date: isNaN(d) ? '' : d.toISOString(), src};
+  }).filter(x => x.title);
+}
+const NEWS_SRC = [['AZERTAC', ['https://azertag.az/rss']], ['Report.az', ['https://report.az/rss/']]];
+async function fetchFeed([src, urls]) {
+  let last = null;
+  for (const u of urls) { try { return await fetchOne([src, u]); } catch (e) { last = e; } }
+  throw last;
+}
+async function fetchOne([src, url]) {
+  const enc = encodeURIComponent(url);
+  const tries = [
+    async () => parseRss(await (await ft('https://api.allorigins.win/raw?url=' + enc)).text(), src),
+    async () => parseRss(await (await ft('https://corsproxy.io/?url=' + enc)).text(), src),
+    async () => { const j = await (await ft('https://api.rss2json.com/v1/api.json?rss_url=' + enc)).json();
+      if (j.status !== 'ok' || !Array.isArray(j.items)) throw new Error('rss2json xətası');
+      return j.items.slice(0, 100).map(i => { const d = new Date(String(i.pubDate || '').replace(' ', 'T') + 'Z');
+        return {title: dec(String(i.title || '')).trim(), text: strip(i.content || i.description), date: isNaN(d) ? '' : d.toISOString(), src}; }); }
+  ];
+  let last = null;
+  for (const t of tries) { try { const it = await t(); if (it.length) return it; throw new Error('boş siyahı'); } catch (e) { last = e; } }
+  throw last;
+}
+async function loadNews() {
+  const res = await Promise.allSettled(NEWS_SRC.map(fetchFeed));
+  const ok = res.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
+  if (!ok.length) { newsErr = true; newsMsg = errTxt(res.find(r => r.status === 'rejected')?.reason); return; }
+  const seen = new Set(), all = [];
+  ok.sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(i => {
+    const k = i.title.toLowerCase(); if (!seen.has(k)) { seen.add(k); all.push(i); } });
+  news = {ts: Date.now(), items: all.slice(0, 100)};
+  newsErr = false; newsMsg = '';
+  try { localStorage.setItem('gd_news9', JSON.stringify(news)); } catch (e) {}
+}
+async function refreshBaku() {
+  if (bkBusy) return;
+  bkBusy = true; if (tab === 'baku') render();
+  await Promise.all([loadWeather(), loadNews()]);
+  bkBusy = false; if (tab === 'baku') render();
+}
+function maybeRefresh() {
+  const old = ts => !ts || Date.now() - ts > 15 * 60 * 1000;
+  if (old(wx?.ts) || old(news?.ts)) refreshBaku();
+}
+function newsCategory(item) {
+  const x = ((item.title || '') + ' ' + (item.text || '')).toLocaleLowerCase('az');
+  const rules = [
+    ['İdman', /idman|futbol|qarşılaşma|matç|çempionat|turnir|olimpi|basketbol|voleybol|tennis|komanda|klub|qol\b/],
+    ['İqtisadiyyat', /iqtisad|manat|maliyy|bank|neft|qaz\b|investisiya|büdcə|vergi|qiymət|inflyasiya|ixrac|idxal|enerji/],
+    ['Texnologiya', /texnolog|süni intellekt|internet|rəqəmsal|telefon|kompüter|proqram|kibertəhlükəsizlik|startap/],
+    ['Mədəniyyət', /mədəniyyət|kino|film|musiqi|teatr|festival|sərgi|kitab|müğənni|sənət/],
+    ['Dünya', /dünya|xarici ölk|beynəlxalq|ABŞ|amerika|Rusiya|Ukrayna|Türkiyə|İran|Avropa|BMT|israil|qəzza/]
+  ];
+  for (const [name, re] of rules) if (re.test(x)) return name;
+  return 'Azərbaycan';
+}
+function vBaku() {
+  const last = Math.max(wx?.ts || 0, news?.ts || 0);
+  const upd = last ? 'Yenilənib: ' + new Date(last).toLocaleTimeString('az', {hour: '2-digit', minute: '2-digit'}) : '';
+  let h = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><small>${upd}</small>
+    <button class="btn sec sm" data-act="bk">${bkBusy ? 'Yenilənir...' : '↻ Yenilə'}</button></div>`;
+  if (wx && wx.cities) {
+    h += wx.cities.map(ct => {
+      const c = ct.cur, w = wmo(c.weather_code), d = ct.daily;
+      return `<div class="card"><b>${esc(ct.name)}</b><div class="wtop"><div class="wico">${w[1]}</div>
+      <div><div class="big">${Math.round(c.temperature_2m)}°C</div><div>${w[0]}</div></div></div>
+      <small>Hiss olunur ${Math.round(c.apparent_temperature)}° · Rütubət ${Math.round(c.relative_humidity_2m)}% · Külək ${Math.round(c.wind_speed_10m)} km/s</small>
+      <div style="margin-top:8px">${d.time.map((t, i) => {
+        const dd = new Date(t + 'T00:00:00'), x = wmo(d.weather_code[i]);
+        return `<div class="wrow"><span>${i === 0 ? 'Bu gün' : DAYS[dd.getDay()]}</span><span>${x[1]} ${x[0]}</span><span>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span></div>`;
+      }).join('')}</div></div>`;
+    }).join('');
+  } else h += `<div class="card">${bkBusy ? 'Hava məlumatı yüklənir...' : 'Hava məlumatı alınmadı' + (wxMsg ? ' (' + esc(wxMsg) + ')' : '') + '. Səhifə ' + esc(location.protocol) + ' ilə açılıb.'}</div>`;
+  if (wx && wxErr) h += '<p class="warn">Hava yenilənə bilmədi, köhnə məlumat göstərilir.</p>';
+
+  h += `<div class="news-head"><div class="note-t">Xəbərlər</div><span class="news-count">${news ? news.items.length + ' xəbər' : ''}</span></div>
+    <input class="nsearch" id="newsSearch" type="search" placeholder="Xəbərlərdə axtar..." value="${esc(newsQuery)}" aria-label="Xəbərlərdə axtar">
+    <div class="nfilters">${['Hamısı','Azərbaycan','Dünya','İqtisadiyyat','İdman','Texnologiya','Mədəniyyət'].map(c =>
+      `<button data-act="ncat" data-v="${c}" class="${newsCat === c ? 'on' : ''}">${c}</button>`).join('')}</div>
+    <small style="display:block;margin:0 0 10px;color:var(--mut)">Xəbərin mətnini oxumaq üçün kartın üzərinə toxunun</small>`;
+  if (news && news.items.length) {
+    const filtered = news.items.map((item, index) => ({item, index, cat: newsCategory(item)}))
+      .filter(x => (newsCat === 'Hamısı' || x.cat === newsCat) &&
+        (!newsQuery || (x.item.title + ' ' + (x.item.text || '') + ' ' + x.item.src).toLocaleLowerCase('az').includes(newsQuery.toLocaleLowerCase('az'))));
+    h += `<div class="news-count" style="margin:0 0 8px">${filtered.length} nəticə göstərilir</div>`;
+    if (filtered.length) {
+      h += filtered.map(({item:i, index:n, cat}) => {
+        const dt = i.date ? new Date(i.date) : null;
+        const when = dt && !isNaN(dt) ? dt.toLocaleString('az', {day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
+        const t = i.text && i.text !== i.title ? i.text : '';
+        const opened = nxOpen === n;
+        return `<article class="nitem" data-act="nx" data-id="${n}" aria-expanded="${opened}">
+          <div class="row" style="justify-content:space-between;align-items:start"><div class="nitem-title grow">${esc(i.title)}</div></div>
+          <div class="nmeta"><span class="nsource">${esc(i.src || 'Xəbər')}</span>${when ? `<span>· ${esc(when)}</span>` : ''}<span class="ncat">${cat}</span></div>
+          ${opened ? `<div class="nbody">${esc(t || 'Bu xəbər üçün əlavə mətn lentdə yoxdur.')}</div>` : ''}
+          <div class="nhint"><span>${opened ? 'Mətni bağla' : 'Ətraflı oxu'}</span><span>${opened ? '⌃' : '⌄'}</span></div>
+        </article>`;
+      }).join('');
+    } else h += '<div class="card empty">Axtarışınıza uyğun xəbər tapılmadı.</div>';
+    if (newsErr) h += '<p class="warn">Xəbərlər yenilənə bilmədi, köhnə siyahı göstərilir.</p>';
+  } else h += `<div class="card">${bkBusy ? 'Xəbərlər yüklənir...' : 'Xəbərlər alınmadı' + (newsMsg ? ' (' + esc(newsMsg) + ')' : '') + '.'}</div>`;
+  return h;
+}
+
+function render() {
+  $('#title').innerHTML = `<span>${TITLES[tab]}</span><button class="theme-toggle" data-act="theme" aria-label="Rejimi dəyiş">${document.documentElement.classList.contains('dk') ? '☀️' : '🌙'}</button>`;
+  const oldList = $('#nav .drawer-list'), sl = oldList ? oldList.scrollLeft : null;
+  $('#nav').innerHTML = `<div class="drawer-list">${TABS.map(([k, i, l]) => `<button data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>${l}</button>`).join('')}</div>`;
+  const nl = $('#nav .drawer-list'), nb = nl.querySelector('.on');
+  if (sl !== null) nl.scrollLeft = sl; else if (nb) nl.scrollLeft = nb.offsetLeft - (nl.clientWidth - nb.offsetWidth) / 2;
+  $('#main').innerHTML = {home:vHome, tasks: vTasks, calendar:vCalendar, exp: vExp, timer: vTimer, music:vMusic, settings:vSettings, tv: vTv, ln: vLinks, dl: vDl}[tab]() + `<div class="foot"><button class="btn sec sm" data-act="exp-json">Ehtiyat nüsxə</button><button class="btn sec sm" data-act="imp">Bərpa et</button></div>`;
+}
+
+/* ---------- Taymer ---------- */
+let tm = lsGet('gd_timer') || {total: 0, left: 0, end: 0, state: 'idle'}; // idle | run | pause | done
+if (!['idle', 'run', 'pause', 'done'].includes(tm.state)) tm = {total: 0, left: 0, end: 0, state: 'idle'};
+const tmSave = () => { try { localStorage.setItem('gd_timer', JSON.stringify(tm)); } catch (e) {} };
+const tmFmt = sec => { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(sec % 60); };
+const tmLeft = () => tm.state === 'run' ? Math.max(0, Math.ceil((tm.end - Date.now()) / 1000)) : tm.state === 'pause' ? tm.left : 0;
+let tmCtx = null, tmRingT = null;
+function tmPrime() { try { tmCtx = tmCtx || new (window.AudioContext || window.webkitAudioContext)(); tmCtx.resume(); } catch (e) {} }
+function tmBeep() {
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+  try {
+    if (!tmCtx) return;
+    for (let i = 0; i < 3; i++) {
+      const o = tmCtx.createOscillator(), g = tmCtx.createGain(), t = tmCtx.currentTime + i * 0.4;
+      o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g); g.connect(tmCtx.destination); o.start(t); o.stop(t + 0.32);
+    }
+  } catch (e) {}
+}
+function tmStopRing() { clearInterval(tmRingT); tmRingT = null; $('#tmBanner')?.remove(); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
+function tmFinish() {
+  tm.state = 'done'; tm.left = 0; tmSave();
+  tmStopRing(); tmBeep(); let n = 0; tmRingT = setInterval(() => { if (++n > 12) return tmStopRing(); tmBeep(); }, 2000);
+  const bn = document.createElement('div'); bn.id = 'tmBanner';
+  bn.innerHTML = '<span>⏰ Taymer bitdi!</span><button type="button" data-act="tmclose">Bağla</button>'; document.body.appendChild(bn);
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const opt = {body: 'Vaxt bitdi', icon: 'icon-192.png', tag: 'gd-timer'};
+      navigator.serviceWorker?.getRegistration().then(r => r ? r.showNotification('Gündəlik taymer', opt) : new Notification('Gündəlik taymer', opt)).catch(() => {});
+    }
+  } catch (e) {}
+  if (tab === 'timer') render();
+}
+function tmStart(min) {
+  min = Math.floor(+min);
+  if (!(min >= 1 && min <= 999)) return toast('1 ilə 999 arası dəqiqə yazın');
+  tm = {total: min * 60, left: min * 60, end: Date.now() + min * 60000, state: 'run'}; tmSave(); tmStopRing(); tmPrime();
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  render();
+}
+function vTimer() {
+  const st = tm.state, left = tmLeft(), idle = st === 'idle' || st === 'done', mins = tm.total ? Math.round(tm.total / 60) : 10;
+  const pct = tm.total && !idle ? Math.round((1 - left / tm.total) * 100) : (st === 'done' ? 100 : 0);
+  const ctl = idle
+    ? `<div class="setting-row"><span>Neçə dəqiqə?</span><input id="tmMin" type="number" inputmode="numeric" min="1" max="999" step="1" value="${mins}" style="max-width:110px"></div>
+       <div class="row" style="flex-wrap:wrap;gap:6px;margin:10px 0">${[1, 5, 10, 15, 25, 30, 45, 60].map(m => `<button class="btn sec sm" data-act="tmq" data-v="${m}">${m} dəq</button>`).join('')}</div>
+       <button class="btn" data-act="tmstart" style="width:100%">▶ Başla</button>`
+    : `<div class="row" style="gap:8px">${st === 'run' ? '<button class="btn" data-act="tmpause" style="flex:1">⏸ Dayandır</button>' : '<button class="btn" data-act="tmresume" style="flex:1">▶ Davam et</button>'}<button class="btn sec" data-act="tmreset" style="flex:1">↺ Sıfırla</button></div>`;
+  const msg = st === 'run' ? 'Geri sayım gedir' : st === 'pause' ? 'Dayandırılıb' : st === 'done' ? 'Vaxt bitdi' : 'Dəqiqəni yazıb başladın';
+  return `<div class="card" style="text-align:center"><div id="tmDisp" class="big" style="font-size:64px;font-variant-numeric:tabular-nums;margin:10px 0">${tmFmt(idle ? (st === 'done' ? 0 : mins * 60) : left)}</div>
+    <div class="bar"><i id="tmBar" style="width:${pct}%"></i></div><small>${msg}</small></div><div class="card">${ctl}</div>`;
+}
+setInterval(() => {
+  if (tm.state !== 'run') return;
+  const l = tmLeft(), d = $('#tmDisp'), bar = $('#tmBar');
+  if (d) d.textContent = tmFmt(l);
+  if (bar && tm.total) bar.style.width = Math.round((1 - l / tm.total) * 100) + '%';
+  if (l <= 0) tmFinish();
+}, 250);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'tmq') { const i = $('#tmMin'); if (i) { i.value = b.dataset.v; $('#tmDisp').textContent = tmFmt(b.dataset.v * 60); } return; }
+  if (a === 'tmstart') return tmStart($('#tmMin')?.value);
+  if (a === 'tmpause') { tm.left = tmLeft(); tm.state = 'pause'; tmSave(); return render(); }
+  if (a === 'tmresume') { tm.end = Date.now() + tm.left * 1000; tm.state = 'run'; tmSave(); tmPrime(); return render(); }
+  if (a === 'tmreset') { tm = {total: 0, left: 0, end: 0, state: 'idle'}; tmSave(); tmStopRing(); return render(); }
+  if (a === 'tmclose') { tmStopRing(); return; }
+  if (a === 'lkset') return lkOpen('new1');
+  if (a === 'lkchg') return lkOpen('verify', () => lkOpen('new1'));
+  if (a === 'lkoff') return lkOpen('verify', () => { try { localStorage.removeItem(LK); } catch (e) {} lkClose(); toast('Kilid silindi'); render(); });
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'tmMin') return;
+  const m = Math.floor(+e.target.value); const d = $('#tmDisp'); if (d) d.textContent = tmFmt(m > 0 && m <= 999 ? m * 60 : 0);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tmMin') tmStart(e.target.value); });
+
+/* ---------- Tətbiq kilidi (PIN) ---------- */
+const LK = 'gd_lock';
+const lkGet = () => { const x = lsGet(LK); return x && x.hash && x.salt ? x : null; };
+async function pinHash(pin, salt) {
+  const str = salt + ':' + pin;
+  try {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) {}
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'f' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+let lkMode = 'unlock', lkBuf = '', lkTmp = '', lkFail = 0, lkBlock = 0, lkDone = null, lkBusy = false, lkHiddenAt = 0;
+const LK_T = {unlock: 'PIN-i daxil edin', verify: 'Cari PIN-i daxil edin', new1: 'Yeni PIN (4 rəqəm)', new2: 'PIN-i təkrar yazın'};
+function lkPaint(msg) {
+  $('#lkTitle').textContent = LK_T[lkMode];
+  $('#lkMsg').textContent = msg || '';
+  $('#lkDots').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < lkBuf.length ? 'on' : ''}"></i>`).join('');
+  $('#lkCancel').hidden = lkMode === 'unlock';
+}
+function lkOpen(mode, cb) { lkMode = mode; lkBuf = ''; lkTmp = ''; lkDone = cb || null; lkBusy = false; $('#lock').hidden = false; lkPaint(); }
+function lkClose() { $('#lock').hidden = true; lkBuf = ''; lkTmp = ''; lkDone = null; lkBusy = false; }
+function lkShake(msg) {
+  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  lkPaint(msg); const d = $('#lkDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+}
+async function lkEnter() {
+  const pin = lkBuf; lkBuf = ''; lkBusy = true;
+  try {
+    if (lkMode === 'new1') { lkTmp = pin; lkMode = 'new2'; return lkPaint(); }
+    if (lkMode === 'new2') {
+      if (pin !== lkTmp) { lkMode = 'new1'; lkTmp = ''; return lkShake('PIN-lər uyğun gəlmədi, yenidən yazın'); }
+      const salt = uid(), prev = lsGet(LK);
+      try { localStorage.setItem(LK, JSON.stringify({salt, hash: await pinHash(pin, salt), after: prev && prev.after !== undefined ? prev.after : 30})); }
+      catch (e) { lkClose(); return toast('Yadda saxlamaq alınmadı'); }
+      lkClose(); toast('PIN təyin olundu'); return render();
+    }
+    const left = Math.ceil((lkBlock - Date.now()) / 1000);
+    if (left > 0) return lkShake(left + ' saniyə gözləyin');
+    const c = lkGet(); if (!c) return lkClose();
+    if (await pinHash(pin, c.salt) === c.hash) {
+      lkFail = 0; const cb = lkDone, m = lkMode; lkDone = null;
+      if (m === 'unlock') return lkClose();
+      lkBusy = false; return cb && cb();
+    }
+    if (++lkFail >= 5) { lkFail = 0; lkBlock = Date.now() + 30000; return lkShake('5 səhv cəhd. 30 saniyə gözləyin'); }
+    lkShake('Yanlış PIN');
+  } finally { lkBusy = false; }
+}
+function lkKey(k) {
+  if (lkBusy || $('#lock').hidden) return;
+  if (k === 'cancel') { if (lkMode !== 'unlock') lkClose(); return; }
+  if (k === 'del') { lkBuf = lkBuf.slice(0, -1); return lkPaint(); }
+  if (!/^\d$/.test(k) || lkBuf.length >= 4) return;
+  lkBuf += k; lkPaint();
+  if (lkBuf.length === 4) setTimeout(lkEnter, 120);
+}
+$('#lock').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) lkKey(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if ($('#lock').hidden) return;
+  if (/^\d$/.test(e.key)) lkKey(e.key); else if (e.key === 'Backspace') lkKey('del'); else if (e.key === 'Escape') lkKey('cancel');
+});
+document.addEventListener('visibilitychange', () => {
+  const c = lkGet(); if (!c) return;
+  if (document.hidden) { lkHiddenAt = Date.now(); return; }
+  const a = c.after !== undefined ? c.after : 30;
+  if (a >= 0 && lkHiddenAt && (Date.now() - lkHiddenAt) / 1000 >= a && $('#lock').hidden) lkOpen('unlock');
+  lkHiddenAt = 0;
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'lkAfter') return;
+  const c = lkGet(); if (!c) return;
+  c.after = +e.target.value; try { localStorage.setItem(LK, JSON.stringify(c)); } catch (err) {}
+});
+function lockCard() {
+  const c = lkGet(), a = c && c.after !== undefined ? c.after : 30;
+  if (!c) return `<div class="card"><b>🔒 Tətbiq kilidi</b><p class="warn">Tətbiq açılanda 4 rəqəmli PIN soruşulsun.</p><button class="btn" data-act="lkset">PIN təyin et</button></div>`;
+  return `<div class="card"><b>🔒 Tətbiq kilidi</b><p class="warn">PIN aktivdir.</p>
+    <div class="setting-row"><span>Arxa plandan qayıdanda</span><select id="lkAfter" style="max-width:160px">${[[0, 'Dərhal kilidlə'], [30, '30 saniyə sonra'], [60, '1 dəqiqə sonra'], [300, '5 dəqiqə sonra'], [-1, 'Yalnız açılışda']].map(([v, l]) => `<option value="${v}" ${a === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sec" data-act="lkchg" style="flex:1">PIN-i dəyiş</button><button class="btn sec" data-act="lkoff" style="flex:1">Kilidi sil</button></div></div>`;
+}
+
+/* ---------- Hadisələr ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id, v = b.dataset.v;
+  if (a === 'theme') { db.settings.theme = document.documentElement.classList.contains('dk') ? 'light' : 'dark'; save(); applySettings(); return render(); }
+  const ask = t => confirm(t || 'Silinsin?');
+  if (a === 'menu') { $('#nav').classList.add('open'); $('.nav-shade').classList.add('show'); return; }
+  if (a === 'menu-close') { $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); return; }
+  if (a === 'tab') { if (!TITLES[v]) return; tab = v; editNote = null; lnk = null; $('#nav').classList.remove('open'); $('.nav-shade')?.classList.remove('show'); render(); return; }
+  if (a === 'bk') { return refreshBaku(); }
+  if (a === 'ncat') { newsCat = v; nxOpen = -1; return render(); }
+  if (a === 'finform') { finType = v; return render(); }
+  if (a === 'calprev' || a === 'calnext') { const [y,m]=calMonth.split('-').map(Number), d=new Date(y,m-1+(a==='calnext'?1:-1),1); calMonth=d.getFullYear()+'-'+pad(d.getMonth()+1); return render(); }
+  if (a === 'calday') { calSelected=v; return render(); }
+  if (a === 'tr') { const t=db.tasks.find(x=>x.id===id); if(t){t.remind=!t.remind;save();if(t.remind && 'Notification' in window && Notification.permission==='default') Notification.requestPermission();} return render(); }
+  if (a === 'fd') { if(ask()) { if(b.dataset.kind==='in') db.incomes=db.incomes.filter(x=>x.id!==id); else db.expenses=db.expenses.filter(x=>x.id!==id); save();render(); } return; }
+  if (a === 'dlo') { dlSel = +id; return render(); }
+  if (a === 'dlx') { dlSel = null; return render(); }
+  if (a === 'lno') { const x = db.markets.find(m => m.id === id); if (!x) return; lnk = {name: x.name, url: x.url}; try { history.pushState({o: 1}, ''); } catch (_) {} return render(); }
+  if (a === 'lnd') { e.stopPropagation(); if (ask()) { db.markets = db.markets.filter(x => x.id !== id); save(); render(); } return; }
+  if (a === 'lnsave') {
+    const f = b.closest('form'), u = fixUrl(f.elements.url.value); if (!u) return toast('Link düz deyil');
+    db.markets.push({id: uid(), name: (f.elements.name.value || '').trim() || hostOf(u), url: u}); save(); toast('Yadda saxlanıldı'); return render();
+  }
+  if (a === 'lnx') { if (history.state && history.state.o) return history.back(); lnk = null; return render(); }
+  if (a === 'tvp') { tvSel = id; try { history.pushState({o: 1}, ''); } catch (_) {} return render(); }
+  if (a === 'tvalt') { tvAlt = !tvAlt; return render(); }
+  if (a === 'tvx') { if (history.state && history.state.o) return history.back(); tvSel = null; return render(); }
+  if (a === 'nx') { nxOpen = nxOpen === +id ? -1 : +id; return render(); }
+  if (a === 'tvd') { if (ask()) { db.tvs = db.tvs.filter(x => x.id !== id); if (tvSel === id) tvSel = null; save(); render(); } return; }
+  if (a === 'tf') { tfilter = v; return render(); }
+  if (a === 'tt') { const t = db.tasks.find(x => x.id === id); if (t) t.done = !t.done; save(); return render(); }
+  if (a === 'td') { if (ask()) { db.tasks = db.tasks.filter(x => x.id !== id); save(); render(); } return; }
+  if (a === 'ed') { if (ask()) { db.expenses = db.expenses.filter(x => x.id !== id); save(); render(); } return; }
+  if (a === 'ne') { editNote = id; render(); return window.scrollTo(0, 0); }
+  if (a === 'nc') { editNote = null; return render(); }
+  if (a === 'nd') { if (ask()) { db.notes = db.notes.filter(x => x.id !== id); save(); render(); } return; }
+  if (a === 'exp-json') {
+    const blob = new Blob([JSON.stringify({db})], {type: 'application/json'});
+    const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = 'gundelik-' + today() + '.json'; l.click();
+    return setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+  }
+  if (a === 'imp') return $('#imp').click();
+});
+
+window.addEventListener('popstate', () => { if (lnk !== null || tvSel !== null) { lnk = null; tvSel = null; render(); } });
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'newsSearch') {
+    newsQuery = e.target.value;
+    const pos = e.target.selectionStart;
+    const main = $('#main');
+    const y = window.scrollY;
+    main.innerHTML = vBaku() + `<div class="foot"><button class="btn sec sm" data-act="exp-json">Ehtiyat nüsxə</button><button class="btn sec sm" data-act="imp">Bərpa et</button></div>`;
+    const input = $('#newsSearch');
+    input.focus();
+    input.setSelectionRange(pos, pos);
+    window.scrollTo(0, y);
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'month' && e.target.value) { month = e.target.value; render(); }
+  if (e.target.id === 'themeSet') { db.settings.theme=e.target.value;save();applySettings();render(); }
+  if (e.target.id === 'accentSet') { db.settings.accent=e.target.value;save();applySettings();render(); }
+  if (e.target.id === 'fontSet') { db.settings.font=+e.target.value;save();applySettings();render(); }
+});
+
+$('#imp').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j.db || !confirm('Mövcud məlumatlar yenisi ilə əvəzlənəcək. Davam edilsin?')) return;
+    db = {tasks: j.db.tasks || [], expenses: j.db.expenses || [], incomes: j.db.incomes || [], notes: j.db.notes || [], favorites: j.db.favorites || [], settings: j.db.settings || {theme:'auto',accent:'#2563eb',font:16}, tvs: j.db.tvs || [], markets: j.db.markets || [], music: j.db.music || []}; save();
+    toast('Bərpa olundu'); render();
+  } catch (err) { toast('Fayl oxunmadı'); }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, k = f.dataset.form, d = Object.fromEntries(new FormData(f));
+  if (k === 'linkgo') {
+    const u = fixUrl(d.url); if (!u) return toast('Link düz deyil');
+    lnk = {name: (d.name || '').trim() || hostOf(u), url: u}; try { history.pushState({o: 1}, ''); } catch (_) {} return render();
+  }
+  if (k === 'tv') {
+    const y = ytParse(d.url); let item;
+    if (y) item = {id: uid(), name: d.name.trim(), kind: y.kind, ref: y.ref};
+    else { let u; try { u = new URL(d.url.trim()); } catch (err) { return toast('Link düz deyil'); }
+      if (!/^https?:$/.test(u.protocol)) return toast('Link http və ya https olmalıdır');
+      item = {id: uid(), name: d.name.trim(), url: u.href}; }
+    db.tvs.push(item); save(); return render();
+  }
+  if (k === 'task') { db.tasks.push({id: uid(), text: d.text.trim(), date: d.date, done: false, remind:false}); save(); return render(); }
+  if (k === 'finance') {
+    const amount = parseFloat(d.amount); if (!(amount > 0)) return toast('Məbləği düzgün daxil edin');
+    const item={id:uid(),amount,cat:d.cat,note:d.note.trim(),date:d.date};
+    if(d.kind==='in') db.incomes.push(item); else db.expenses.push(item);
+    month=d.date.slice(0,7);save();return render();
+  }
+  if (k === 'note') {
+    if (editNote) { const n = db.notes.find(x => x.id === editNote); if (n) { n.title = d.title.trim(); n.text = d.text; n.ts = Date.now(); } editNote = null; }
+    else db.notes.push({id: uid(), title: d.title.trim(), text: d.text, ts: Date.now()});
+    save(); return render();
+  }
+});
+
+function checkDueReminders() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const due=db.tasks.filter(x=>x.remind && !x.done && x.date===today());
+  if(due.length && !sessionStorage.getItem('gd_reminded_'+today())) {
+    new Notification('Gündəlik xatırlatma',{body:due.slice(0,3).map(x=>x.text).join(' • ')});
+    sessionStorage.setItem('gd_reminded_'+today(),'1');
+  }
+}
+checkDueReminders();
+render();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
